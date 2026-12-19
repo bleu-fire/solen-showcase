@@ -1,0 +1,1042 @@
+/* ==========================================================================
+   SOLEN — Unified Syne Metallic Editorial Stylesheet
+   Single Font System: Syne (400 / 500 / 600 / 700 / 800)
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  background-color: var(--bg-obsidian);
+  color: var(--ink-pure);
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+#root,
+main {
+  width: 100%;
+  overflow-x: clip;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+button {
+  font-family: var(--font-primary);
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.45);
+  outline-offset: 4px;
+}
+
+/* ==========================================================================
+   Fully Transparent Floating Top Navigation Bar (Pill Strictly on Active)
+   ========================================================================== */
+.hud-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-height);
+  z-index: 70;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+.hud-nav__inner {
+  height: 100%;
+  width: 100%;
+  padding-inline: var(--safe-pad-x);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+}
+
+.hud-nav__brand {
+  justify-self: start;
+  font-family: var(--font-wordmark);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-high);
+  transition: color 0.25s var(--ease-editorial);
+}
+
+.hud-nav__brand:hover {
+  color: var(--ink-pure);
+}
+
+.hud-nav__chapters {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(14, 9, 6, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: none;
+}
+
+.hud-nav__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 0;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font-family: 'Syne', sans-serif !important;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.hud-nav__item:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.hud-nav__item:focus-visible {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #ffffff;
+}
+
+.hud-nav__item--active {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+}
+
+/* ==========================================================================
+   Pinned Master Cinematic Wrapper & Layered Full-Bleed Scenes
+   ========================================================================== */
+.cinematic-wrapper {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background-color: var(--bg-obsidian);
+}
+
+.transition-shadow-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  background: radial-gradient(
+    circle at center,
+    rgba(5, 3, 2, 0.14) 0%,
+    rgba(5, 3, 2, 0.72) 100%
+  );
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.scene__media {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* Ultra-Subtle Fine Cinematic Film Grain Texture */
+.scene-film-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.025;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* ==========================================================================
+   Whisper-Clean Floating Metallic Editorial Section Titles
+   ========================================================================== */
+.editorial-block {
+  position: absolute;
+  left: var(--safe-pad-x);
+  bottom: var(--safe-pad-y);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.editorial-title {
+  font-family: 'Syne', sans-serif !important;
+  font-size: clamp(2.1rem, 4.2vw, 3.85rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  background: var(--metallic-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.editorial-subtitle {
+  font-family: 'Syne', sans-serif !important;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Half-Page Frosted-Glass Statement Cards (Big Bold Syne Typography)
+   ========================================================================== */
+.glass-card {
+  position: absolute;
+  right: 48px;
+  bottom: 48px;
+  z-index: 20;
+  width: 48vw;
+  min-width: 420px;
+  max-width: 720px;
+  padding: 32px 40px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: none;
+  font-family: 'Syne', sans-serif !important;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.glass-card__tag {
+  display: block;
+  font-family: 'Syne', sans-serif !important;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 14px;
+}
+
+.glass-card__text {
+  font-family: 'Syne', sans-serif !important;
+  font-size: clamp(1.5rem, 2.4vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   SCENE 01 — Hero & Hard-Edge SVG SOLEN Knockout Mask (Syne 800, Grain-Free)
+   ========================================================================== */
+.scene--hero {
+  z-index: 10;
+}
+
+.scene__media--hero {
+  object-position: 50% 60%;
+  transform-origin: 50% 62%;
+}
+
+.hero-scroll-btn-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  z-index: 15;
+  will-change: transform, opacity;
+}
+
+.hero-scroll-btn {
+  padding: 12px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 0.25s var(--ease-editorial), transform 0.25s var(--ease-editorial);
+}
+
+.hero-scroll-btn:hover {
+  transform: translateY(2px);
+}
+
+.hero-scroll-btn:hover .hero-scroll-btn__icon path {
+  stroke: #ffffff;
+}
+
+.hero-scroll-btn__icon {
+  display: block;
+  width: 36px;
+  height: 14px;
+  animation: heroArrowFloat 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes heroArrowFloat {
+  0% {
+    transform: translateY(-2px);
+  }
+  100% {
+    transform: translateY(3px);
+  }
+}
+
+.solen-mask-stage {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  z-index: 15;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.solen-mask-group,
+.solen-solid-group {
+  will-change: transform, opacity;
+}
+
+.solen-mask-text {
+  font-family: var(--font-wordmark);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  stroke: none;
+  user-select: none;
+}
+
+/* ==========================================================================
+   SCENE 02 — Zero Tolerance (Procedural CSS Amber Portal + Inline Vector SVG)
+   Starts strictly hidden (opacity: 0; visibility: hidden) so ZERO grain or
+   portal pixels can ever leak onto Scene 01 (SOLEN Hero) at scrollY === 0.
+   ========================================================================== */
+.scene--robot {
+  z-index: 20;
+  background-color: #050100;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.robot-studio-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: 42% 50%;
+}
+
+.robot-studio__wall {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    #5a1f00 0%,
+    #220900 48%,
+    #0e0300 80%,
+    #050100 100%
+  );
+}
+
+.robot-studio__portal {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 38vw;
+  height: 78vh;
+  background: linear-gradient(180deg, #ff9900 0%, #ffbb22 55%, #ff8800 100%);
+  box-shadow: 0 0 140px 55px rgba(255, 130, 0, 0.45);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
+}
+
+.robot-studio__floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22vh;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(255, 145, 0, 0.55) 0%,
+    rgba(40, 10, 0, 0.9) 60%,
+    #060200 100%
+  );
+}
+
+.robot-studio__floor::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 12%,
+    rgba(255, 175, 40, 0.35) 50%,
+    transparent 88%
+  );
+}
+
+/* Inline vector silhouette — NO will-change: transform, zero drop-shadow/glow halos */
+.robot-arm-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  display: block;
+  pointer-events: none;
+  filter: none !important;
+  box-shadow: none !important;
+}
+
+.robot-arm-svg g,
+.robot-arm-svg path {
+  filter: none !important;
+  box-shadow: none !important;
+}
+
+/* Full-Stage High-ISO Gritty 35mm Analog Film Grain Overlay (z-index: 15, scoped strictly to #scene-02)
+   NEVER set visibility: visible here — inherits parent #scene-02 autoAlpha cleanly! */
+.chassis-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0.38;
+  mix-blend-mode: overlay;
+  filter: contrast(190%) brightness(95%);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* ==========================================================================
+   Pure Black Plunge Bridge (Scene 02 -> Scene 03)
+   ========================================================================== */
+.blackout-bridge {
+  position: absolute;
+  inset: 0;
+  background-color: #000000;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.blackout-bridge--02 {
+  z-index: 25;
+}
+
+/* ==========================================================================
+   SCENE 03 — Pure Velocity (Wing Endplate Portal)
+   ========================================================================== */
+.scene--velocity {
+  z-index: 30;
+  background-color: #000000;
+}
+
+.scene__media--velocity {
+  object-position: 58% 29%;
+  transform-origin: 58% 29%;
+  will-change: transform;
+}
+
+/* ==========================================================================
+   SCENE 04 — Tactile Craft (Hand & Watch 74-Frame Canvas)
+   ========================================================================== */
+.scene--hand {
+  z-index: 33;
+  background-color: #000000;
+  clip-path: polygon(51.2% 23.5%, 64.0% 20.5%, 64.5% 35.5%, 51.6% 37.5%);
+  will-change: transform, clip-path;
+}
+
+.hand-exit-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 68% 76%;
+  will-change: transform;
+}
+
+.scene__media--hand {
+  display: block;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* ==========================================================================
+   SCENE 05 — Unified Driver + Unclipped Metallic DRIVE (.finale-unit)
+   ========================================================================== */
+.scene--final {
+  z-index: 38;
+  background-color: var(--bg-obsidian);
+  opacity: 0;
+  visibility: hidden;
+  --r-solid: 0%;
+  --r-soft: 0%;
+  -webkit-mask-image: radial-gradient(
+    circle at 68% 76%,
+    #000 0%,
+    #000 var(--r-solid),
+    transparent var(--r-soft)
+  );
+  mask-image: radial-gradient(
+    circle at 68% 76%,
+    #000 0%,
+    #000 var(--r-solid),
+    transparent var(--r-soft)
+  );
+  will-change: transform, mask-image;
+}
+
+.finale-unit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 54% 40%;
+  will-change: transform;
+}
+
+.scene__media--final {
+  object-position: 50% 42%;
+}
+
+.finale-unit__wordmark-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: clamp(6vh, 10vh, 14vh);
+  overflow: visible !important;
+  clip-path: none !important;
+  pointer-events: none;
+}
+
+.finale-unit__wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  width: max-content;
+  font-family: 'Syne', sans-serif !important;
+  font-size: clamp(3.6rem, 15vw, 15.5rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+  padding-left: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: visible !important;
+  clip-path: none !important;
+}
+
+.drive-seg {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: visible !important;
+  clip-path: none !important;
+  background: var(--metallic-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Exact solid CSS block matching Syne 800 capital "I" cap-height & stem width
+   (height & width refined live via Canvas measureText('R').actualBoundingBoxAscent) */
+.letter-i {
+  display: inline-block;
+  width: 0.18em;
+  height: 0.61em;
+  margin-left: 0.015em;
+  margin-right: 0.055em;
+  background: var(--metallic-gradient);
+  flex-shrink: 0;
+  overflow: visible !important;
+  clip-path: none !important;
+}
+
+.finale-grain {
+  z-index: 5;
+}
+
+/* Four Frosted-Glass Driver Profile Quote Cards Framing Driver + DRIVE */
+.driver-corner-card {
+  position: absolute;
+  z-index: 7;
+  width: 26vw;
+  min-width: 320px;
+  max-width: 400px;
+  padding: 24px 28px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 9, 6, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font-family: 'Syne', sans-serif;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.driver-corner-card--tl {
+  top: 104px;
+  left: 44px;
+}
+
+.driver-corner-card--tr {
+  top: 104px;
+  right: 44px;
+}
+
+.driver-corner-card--bl {
+  bottom: 44px;
+  left: 44px;
+}
+
+.driver-corner-card--br {
+  bottom: 44px;
+  right: 44px;
+}
+
+.driver-corner-card__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.driver-corner-card__avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background-color: #0d0704;
+}
+
+.driver-corner-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.driver-corner-card__name {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.driver-corner-card__role {
+  font-family: 'Syne', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1.2;
+}
+
+.driver-corner-card__quote {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1.05rem, 1.3vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* ==========================================================================
+   SCENE 06 — Pinned Final Side-Car Footer (Letter "I" Mask Portal, z-index: 60)
+   ========================================================================== */
+.footer-showcase {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-obsidian);
+  pointer-events: none;
+  will-change: transform, opacity, clip-path;
+}
+
+.footer-showcase__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  pointer-events: none;
+}
+
+.footer-showcase__backdrop {
+  z-index: 1;
+}
+
+.footer-showcase__wordmark-stage {
+  position: absolute;
+  top: 27%;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.footer-showcase__wordmark {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(5rem, 18vw, 18rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  padding-left: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #e5e0d8 60%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  will-change: transform, opacity;
+}
+
+.footer-showcase__cutout {
+  z-index: 3;
+}
+
+/* ==========================================================================
+   Transparent Borderless Bottom Footer Bar (Mirrors Top Navbar, z-index: 4)
+   ========================================================================== */
+.footer-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  z-index: 4;
+  width: 100%;
+  padding-inline: var(--safe-pad-x);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  font-family: 'Syne', sans-serif;
+  pointer-events: auto;
+  will-change: transform, opacity;
+}
+
+.footer-bar__brand {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  transition: opacity 0.25s var(--ease-editorial);
+}
+
+.footer-bar__brand:hover {
+  opacity: 0.8;
+}
+
+.footer-bar__copy {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .editorial-block {
+    max-width: 38vw;
+  }
+
+  .glass-card {
+    right: 32px;
+    bottom: 32px;
+    padding: 26px 32px;
+  }
+
+  .driver-corner-card {
+    width: 34vw;
+    min-width: 260px;
+    padding: 22px 26px;
+  }
+
+  .driver-corner-card--tl {
+    top: 96px;
+    left: 28px;
+  }
+
+  .driver-corner-card--tr {
+    top: 96px;
+    right: 28px;
+  }
+
+  .driver-corner-card--bl {
+    bottom: 32px;
+    left: 28px;
+  }
+
+  .driver-corner-card--br {
+    bottom: 32px;
+    right: 28px;
+  }
+
+  .footer-bar {
+    bottom: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hud-nav__chapters {
+    gap: 3px;
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .hud-nav__item {
+    padding: 6px 12px;
+    border-radius: 0;
+    font-size: 11px;
+  }
+
+  .hud-nav__item--active {
+    padding: 6px 12px;
+    border-radius: 0;
+  }
+
+  .editorial-block {
+    max-width: none;
+    bottom: 210px;
+  }
+
+  .glass-card {
+    left: 16px;
+    right: 16px;
+    bottom: 20px;
+    width: calc(100vw - 32px);
+    min-width: 0;
+    max-width: none;
+    padding: 22px 24px;
+    border-radius: 20px;
+  }
+
+  .glass-card__text {
+    font-size: clamp(1.2rem, 5vw, 1.55rem);
+  }
+
+  .driver-corner-card--tl,
+  .driver-corner-card--tr {
+    display: none;
+  }
+
+  .driver-corner-card--bl {
+    left: 16px;
+    bottom: 20px;
+    width: calc(50% - 22px);
+    min-width: 0;
+    max-width: none;
+    padding: 16px 18px;
+    border-radius: 16px;
+  }
+
+  .driver-corner-card--br {
+    right: 16px;
+    bottom: 20px;
+    width: calc(50% - 22px);
+    min-width: 0;
+    max-width: none;
+    padding: 16px 18px;
+    border-radius: 16px;
+  }
+
+  .driver-corner-card__header {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .driver-corner-card__avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .driver-corner-card__name {
+    font-size: 11px;
+  }
+
+  .driver-corner-card__role {
+    font-size: 9px;
+  }
+
+  .driver-corner-card__quote {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hud-nav__inner {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .hud-nav__chapters {
+    gap: 2px;
+    padding: 4px;
+  }
+
+  .hud-nav__item {
+    padding: 5px 8px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .hud-nav__item--active {
+    padding: 5px 8px;
+  }
+
+  .editorial-block {
+    gap: 6px;
+  }
+
+  .footer-showcase__wordmark-stage {
+    top: 32%;
+  }
+
+  .footer-showcase__wordmark {
+    font-size: clamp(3.4rem, 16vw, 5rem);
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "mode": "single-master",
+  "targetX": 0.515,
+  "targetY": 0.61,
+  "minZoom": 1,
+  "maxZoom": 16,
+  "frames": []
+}

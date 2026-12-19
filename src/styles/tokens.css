@@ -1,0 +1,42 @@
+/* ==========================================================================
+   SOLEN — Unified Syne Metallic Editorial Design Tokens
+   Single Font System: Syne (400 / 500 / 600 / 700 / 800)
+   ========================================================================== */
+
+:root {
+  /* Core Palette */
+  --bg-obsidian: #050302;
+  --bg-void: #050302;
+  --amber-core: #ff6a00;
+  --amber-bright: #ffb000;
+
+  /* Platinum-Silver Ink & Metallic Gradient */
+  --ink-pure: #ffffff;
+  --ink-high: rgba(255, 255, 255, 0.9);
+  --ink-mid: rgba(255, 255, 255, 0.55);
+  --ink-low: rgba(255, 255, 255, 0.42);
+  --metallic-gradient: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #d8d4ce 55%,
+    #7a756e 100%
+  );
+
+  /* Single Cohesive Font Family */
+  --font-primary: 'Syne', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-wordmark: 'Syne', sans-serif;
+
+  /* Layout & Spacing */
+  --nav-height: 68px;
+  --safe-pad-x: clamp(24px, 4.5vw, 64px);
+  --safe-pad-y: clamp(28px, 5.5vh, 64px);
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --nav-height: 56px;
+  }
+}
