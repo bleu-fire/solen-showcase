@@ -1,5 +1,5 @@
 export interface ChapterMarker {
-  code: '01' | '02' | '03' | '04';
+  code: '01' | '02' | '03' | '04' | '05';
   id: string;
   label: string;
   /** Normalized master-timeline scroll position [0..1] to jump directly to this scene */
@@ -16,24 +16,24 @@ export const BRAND = {
 export const SCENE_COPY = {
   robot: {
     title: 'Zero Tolerance',
-    subtitle: 'Six-Axis Precision · ± 0.04 mm',
+    subtitle: 'Six-Axis Robotics · ± 0.04 mm',
     cardTag: '02 · CHASSIS',
     cardText:
-      'Aerospace-grade carbon monocoque calibrated by six-axis robotics to ± 0.04 mm.',
+      'Every carbon weave is cut and laid by six-axis arms. No guesswork, no margin for error.',
   },
   velocity: {
     title: 'Pure Velocity',
-    subtitle: '382 km/h · 2.1 s',
+    subtitle: '382 km/h · 1,140 kg Downforce',
     cardTag: '03 · VELOCITY',
     cardText:
-      'Active ground-effect aero engineered for 382 km/h stability and 1,140 kg downforce.',
+      'Air isn’t something we fight. We channel it to pin the chassis to the tarmac at 382 km/h.',
   },
   hand: {
-    title: 'Tactile Craft',
-    subtitle: 'Satin T1100G Carbon',
+    title: 'Human Touch',
+    subtitle: 'Satin Carbon · 24 Units',
     cardTag: '04 · CRAFT',
     cardText:
-      'Hand-finished satin carbon bodywork and a bespoke cockpit limited to 24 units.',
+      'Machines build the frame. Hands finish what you actually feel—every switch, stitch, and carbon curve.',
   },
   driver: {
     wordmark: 'DRIVE',
@@ -41,44 +41,45 @@ export const SCENE_COPY = {
       {
         id: 'focus',
         corner: 'tl',
-        name: 'ALEXANDER VANCE',
+        name: 'MARCO BELLINI',
         role: '01 · CHIEF TEST DRIVER',
         avatar: '/media/images/profile-1.jpg',
-        quote: '“Silence the noise. Trust the line.”',
+        quote: '“At 300 km/h, you don’t think. You just feel the front tires talk.”',
       },
       {
         id: 'instinct',
         corner: 'tr',
-        name: 'ELENA ROSTOVA',
-        role: '02 · LEAD AERO ENGINEER',
+        name: 'CLAIRE MOREAU',
+        role: '02 · HEAD OF AERO',
         avatar: '/media/images/profile-2.jpg',
-        quote: '“Measured in apexes, not seconds.”',
+        quote: '“We didn’t shape a wing to look fast. We shaped it to disappear in the wind.”',
       },
       {
         id: 'control',
         corner: 'bl',
-        name: 'KENJI SATO',
-        role: '03 · CHASSIS DYNAMICS',
+        name: 'TAKUMI SATO',
+        role: '03 · CHASSIS LEAD',
         avatar: '/media/images/profile-3.jpg',
-        quote: '“Every gram answers to your hands.”',
+        quote: '“Stiff where it counts, alive through the steering wheel.”',
       },
       {
         id: 'purpose',
         corner: 'br',
-        name: 'LUCAS MEYER',
-        role: '04 · FACTORY DRIVER',
+        name: 'JONAS LIND',
+        role: '04 · TRACK ENGINEER',
         avatar: '/media/images/profile-4.jpg',
-        quote: '“Built for the driver. Nothing else.”',
+        quote: '“Twenty-four cars. Not one built to sit in a garage.”',
       },
     ],
   },
 };
 
 export const CHAPTERS: ChapterMarker[] = [
-  { code: '01', id: 'scene-01', label: 'Silhouette', scrollTarget: 0.0, activateAt: 0.0 },
+  { code: '01', id: 'scene-01', label: 'Form', scrollTarget: 0.0, activateAt: 0.0 },
   { code: '02', id: 'scene-02', label: 'Chassis', scrollTarget: 0.19, activateAt: 0.15 },
   { code: '03', id: 'scene-03', label: 'Velocity', scrollTarget: 0.36, activateAt: 0.31 },
   { code: '04', id: 'scene-hand', label: 'Craft', scrollTarget: 0.56, activateAt: 0.52 },
+  { code: '05', id: 'scene-05', label: 'Drive', scrollTarget: 0.68, activateAt: 0.62 },
 ];
 
 export const SCENE_MEDIA = {

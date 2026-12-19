@@ -12,6 +12,9 @@ import { ROBOT_ARM_PATH, ROBOT_ARM_VIEWBOX } from '../data/robotArmVector';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Final zoom factor of the Scene 05 -> 06 'I' portal (DRIVE wordmark + clip-path). */
+const I_PORTAL_MAX_ZOOM = 45;
+
 interface CinematicStageProps {
   onChapterChange: (code: ChapterMarker['code']) => void;
   onProgress: (progress: number) => void;
@@ -90,18 +93,39 @@ export function CinematicStage({
   const activeChapterRef = useRef<ChapterMarker['code']>('01');
 
   useEffect(() => {
-    let rafId = 0;
-    const handleResize = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        setViewport({ w: window.innerWidth, h: window.innerHeight });
-      });
+    let timerId = 0;
+    let lastW = window.innerWidth;
+    let lastH = window.innerHeight;
+
+    const updateViewport = (force = false) => {
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      // Ignore small height-only mobile address-bar changes so ScrollTrigger never jumps
+      if (!force && nextW === lastW && nextW < 1024 && Math.abs(nextH - lastH) < 160) {
+        return;
+      }
+      lastW = nextW;
+      lastH = nextH;
+      setViewport({ w: nextW, h: nextH });
     };
+
+    const handleResize = () => {
+      window.clearTimeout(timerId);
+      timerId = window.setTimeout(() => updateViewport(false), 160);
+    };
+
+    const handleOrientation = () => {
+      window.clearTimeout(timerId);
+      timerId = window.setTimeout(() => updateViewport(true), 200);
+    };
+
     window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleOrientation);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleOrientation);
     };
   }, []);
 
@@ -160,8 +184,14 @@ export function CinematicStage({
 
   const vw = Math.max(viewport.w, 320);
   const vh = Math.max(viewport.h, 320);
-  const maskFontSize = Math.min(Math.max(vw * 0.145, 58), 264);
-  const maskTextY = vh * 0.36;
+  const isMobileVp = vw < 768;
+  // Syne 800 "SOLEN" is ~5.2em wide -> 0.165vw spans ~86vw cleanly on portrait mobile
+  const maskFontSize = isMobileVp
+    ? Math.min(Math.max(vw * 0.165, 48), 116)
+    : Math.min(Math.max(vw * 0.145, 58), 264);
+  const maskTextY = isMobileVp ? vh * 0.34 : vh * 0.36;
+  const portalWidthRatio = isMobileVp ? 0.68 : 0.38;
+  const portalLeftRatio = (1 - portalWidthRatio) * 0.5;
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
@@ -198,12 +228,15 @@ export function CinematicStage({
     measureSolenOrigin();
 
     // Exact viewport-percentage projection of the rear wing endplate in kinetic-speed.png (1920x1080)
+    // Matches CSS object-position: 50% 50% on mobile (<768px) and 58% 29% on desktop/tablet
     const imgAspect = 1920 / 1080;
     const vpAspect = vw / vh;
     const drawW = vpAspect > imgAspect ? vw : vh * imgAspect;
     const drawH = vpAspect > imgAspect ? vw / imgAspect : vh;
-    const offsetX = (vw - drawW) * 0.58;
-    const offsetY = (vh - drawH) * 0.29;
+    const posXFrac = vw < 768 ? 0.5 : 0.58;
+    const posYFrac = vw < 768 ? 0.5 : 0.29;
+    const offsetX = (vw - drawW) * posXFrac;
+    const offsetY = (vh - drawH) * posYFrac;
 
     const mapToViewportPct = (nx: number, ny: number): [number, number] => [
       ((offsetX + nx * drawW) / vw) * 100,
@@ -310,9 +343,10 @@ export function CinematicStage({
 
     drawHandFrame(true);
 
-    // Direct SVG viewBox camera zoom toward the mechanical gripper jaws (1x -> 10.5x).
-    // Animating viewBox forces crisp vector re-rasterization at every scroll frame.
-    const robotMaxZoom = 10.5;
+    // Direct SVG viewBox camera zoom toward the mechanical gripper jaws.
+    // Breakpoint-tuned via gsap.matchMedia() (7.5x on portrait mobile, 10.5x on desktop).
+    let robotMaxZoom = vw < 768 ? 7.5 : 10.5;
+    let portalMaxScale = vw < 768 ? 1.38 : 1.6;
     const robotZoomProxy = { zoom: 1 };
     const syncRobotViewBox = () => {
       const svgEl = robotSvgRef.current;
@@ -412,12 +446,22 @@ export function CinematicStage({
       const footerEl = footerShowcaseRef.current;
       if (!footerEl) return;
 
+      // Fully open (full-bleed 100vw x 100dvh) once the zoom completes — the
+      // narrow 'I' alone never reaches the viewport edges horizontally, which
+      // previously left black vertical side bars.
+      const t = Math.min(1, (z - 1) / (I_PORTAL_MAX_ZOOM - 1));
+      if (t >= 0.999) {
+        footerEl.style.clipPath = 'none';
+        return;
+      }
+      // Ease the insets to 0 (negligible near t=0, so the 'I' box stays exact).
+      const open = 1 - t * t * t;
       const halfW = iInkW * 0.5 * z;
       const halfH = iInkH * 0.5 * z;
-      const topPx = Math.max(0, iCenterY - halfH);
-      const bottomPx = Math.max(0, vh - (iCenterY + halfH));
-      const leftPx = Math.max(0, iCenterX - halfW);
-      const rightPx = Math.max(0, vw - (iCenterX + halfW));
+      const topPx = Math.max(0, iCenterY - halfH) * open;
+      const bottomPx = Math.max(0, vh - (iCenterY + halfH)) * open;
+      const leftPx = Math.max(0, iCenterX - halfW) * open;
+      const rightPx = Math.max(0, vw - (iCenterX + halfW)) * open;
 
       // Keep clipPath strictly on the Final Side-Car Footer layer (z-index: 60),
       // locked to the exact 'I' bounding box at z = 1 and expanding symmetrically with DRIVE.
@@ -426,7 +470,19 @@ export function CinematicStage({
       )}px ${bottomPx.toFixed(2)}px ${leftPx.toFixed(2)}px)`;
     };
 
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia(wrapper);
+    mm.add(
+      {
+        isMobile: '(max-width: 767px)',
+        isTablet: '(min-width: 768px) and (max-width: 1023px)',
+        isDesktop: '(min-width: 1024px)',
+      },
+      (matchCtx) => {
+        const { isMobile } = matchCtx.conditions ?? { isMobile: false };
+        robotMaxZoom = isMobile ? 7.5 : 10.5;
+        portalMaxScale = isMobile ? 1.38 : 1.6;
+        syncRobotViewBox();
+
       // Scene 01 & Hard-Edge SVG Mask: BOTH stay at opacity: 1 (100% grain-free Hero)
       gsap.set(heroSceneRef.current, { visibility: 'visible', opacity: 1 });
       gsap.set(heroMediaRef.current, {
@@ -518,7 +574,7 @@ export function CinematicStage({
       });
       gsap.set(driverCardsRef.current.filter(Boolean), {
         autoAlpha: 0,
-        y: 16,
+        y: isMobile ? 24 : 16,
         force3D: true,
       });
 
@@ -693,7 +749,7 @@ export function CinematicStage({
           robotZoomProxy,
           { zoom: 1.08 },
           {
-            zoom: robotMaxZoom,
+            zoom: () => robotMaxZoom,
             duration: 9.8,
             ease: 'power3.in',
             immediateRender: false,
@@ -704,7 +760,7 @@ export function CinematicStage({
         .fromTo(
           robotBackdropRef.current,
           { scale: 1.03 },
-          { scale: 1.6, duration: 9.8, ease: 'power2.in', immediateRender: false },
+          { scale: () => portalMaxScale, duration: 9.8, ease: 'power2.in', immediateRender: false },
           21.2
         )
         .fromTo(
@@ -858,9 +914,50 @@ export function CinematicStage({
           { scale: 1, duration: 11.5, ease: 'power2.out', immediateRender: false },
           60
         )
-        .set(handSceneRef.current, { visibility: 'hidden' }, 71.6)
-        .fromTo(
-          driverCardsRef.current.filter(Boolean),
+        .set(handSceneRef.current, { visibility: 'hidden' }, 71.6);
+
+      const driverCards = driverCardsRef.current.filter(Boolean);
+      if (isMobile) {
+        /* MOBILE (< 768px) — One-by-one scroll-scrubbed card deck in the single
+           slot under DRIVE. Each card: enter (y 24 -> 0), hold, exit (0 -> -24);
+           the next card enters exactly as the previous finishes exiting, so
+           forward AND reverse scrubbing step 1 -> 4 / 4 -> 1 with zero overlap.
+           Card 4 is fully gone by 78.6, before the I-portal begins at 79. */
+        const DECK_START = 69;
+        const STEP = 2.35;
+        const IN_DUR = 0.8;
+        const HOLD = 0.95;
+        const OUT_DUR = 0.6;
+        driverCards.forEach((card, idx) => {
+          const inAt = DECK_START + idx * STEP;
+          tl.fromTo(
+            card,
+            { autoAlpha: 0, y: 24 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: IN_DUR,
+              ease: 'power2.out',
+              immediateRender: false,
+            },
+            inAt
+          ).fromTo(
+            card,
+            { autoAlpha: 1, y: 0 },
+            {
+              autoAlpha: 0,
+              y: -24,
+              duration: OUT_DUR,
+              ease: 'power2.in',
+              immediateRender: false,
+            },
+            inAt + IN_DUR + HOLD
+          );
+        });
+      } else {
+        // TABLET / DESKTOP (>= 768px) — original 4-corner staggered reveal (unchanged)
+        tl.fromTo(
+          driverCards,
           { autoAlpha: 0, y: 16 },
           {
             autoAlpha: 1,
@@ -871,13 +968,8 @@ export function CinematicStage({
             immediateRender: false,
           },
           70.4
-        )
-        /* ====================================================================
-           SCENE 05 -> SCENE 06: 3-Step Reversible Zoom-Through Inside Letter "I"
-           Footer stays hidden (autoAlpha: 0) until the I-portal zoom begins at 79.
-           ==================================================================== */
-        .fromTo(
-          driverCardsRef.current.filter(Boolean),
+        ).fromTo(
+          driverCards,
           { autoAlpha: 1, y: 0 },
           {
             autoAlpha: 0,
@@ -887,8 +979,15 @@ export function CinematicStage({
             immediateRender: false,
           },
           75.8
-        )
-        .fromTo(
+        );
+      }
+
+      /* ====================================================================
+         SCENE 05 -> SCENE 06: 3-Step Reversible Zoom-Through Inside Letter "I"
+         Footer stays hidden (autoAlpha: 0) until the I-portal zoom begins at 79.
+         'I' bounds are measured live (measureDriveLetterI) for every breakpoint.
+         ==================================================================== */
+      tl.fromTo(
           footerShowcaseRef.current,
           { autoAlpha: 0 },
           { autoAlpha: 1, duration: 0.9, ease: 'power2.out', immediateRender: false },
@@ -915,7 +1014,7 @@ export function CinematicStage({
           iPortalProxy,
           { zoom: 1 },
           {
-            zoom: 45,
+            zoom: I_PORTAL_MAX_ZOOM,
             duration: 10.5,
             ease: 'power2.inOut',
             immediateRender: false,
@@ -929,6 +1028,8 @@ export function CinematicStage({
           { opacity: 0, duration: 5.5, ease: 'power2.in', immediateRender: false },
           82
         )
+        // Hard guarantee: once the I-portal zoom lands, Scene 06 is fully unclipped (100vw x 100dvh).
+        .set(footerShowcaseRef.current, { clipPath: 'none' }, 89.55)
         .set(finalSceneRef.current, { autoAlpha: 0 }, 89.6)
         .fromTo(
           footerWordmarkRef.current,
@@ -987,7 +1088,8 @@ export function CinematicStage({
           peak
         );
       });
-    }, wrapper);
+      }
+    );
 
     // Re-measure SOLEN 'L' origin + DRIVE 'I' bounds cleanly on fonts load & ScrollTrigger refresh
     const handleRefreshSync = () => {
@@ -1012,7 +1114,7 @@ export function CinematicStage({
       fontsCancelled = true;
       ScrollTrigger.removeEventListener('refresh', handleRefreshSync);
       onScrollTriggerReady(null);
-      ctx.revert();
+      mm.revert();
     };
   }, [vw, vh, maskTextY, onChapterChange, onProgress, onScrollTriggerReady]);
 
@@ -1139,9 +1241,9 @@ export function CinematicStage({
         <g mask="url(#solen-knockout-mask)">
           <rect x="0" y="0" width={vw} height={vh} fill="url(#solen-portal-wall)" />
           <rect
-            x={vw * 0.31}
+            x={vw * portalLeftRatio}
             y="0"
-            width={vw * 0.38}
+            width={vw * portalWidthRatio}
             height={vh * 0.78}
             fill="url(#solen-portal-light)"
             filter="url(#solen-portal-glow)"
@@ -1223,14 +1325,16 @@ export function CinematicStage({
         {/* High-ISO 35mm grain starts strictly inside the Robotic Arm section */}
         <div className="chassis-grain" aria-hidden="true" />
 
-        <div ref={robotTitleRef} className="editorial-block">
-          <h2 className="editorial-title">{SCENE_COPY.robot.title}</h2>
-          <p className="editorial-subtitle">{SCENE_COPY.robot.subtitle}</p>
+        <div className="scene-bottom-ui">
+          <div ref={robotTitleRef} className="editorial-block">
+            <h2 className="editorial-title">{SCENE_COPY.robot.title}</h2>
+            <p className="editorial-subtitle">{SCENE_COPY.robot.subtitle}</p>
+          </div>
+          <aside ref={robotCardRef} className="glass-card">
+            <span className="glass-card__tag">{SCENE_COPY.robot.cardTag}</span>
+            <p className="glass-card__text">{SCENE_COPY.robot.cardText}</p>
+          </aside>
         </div>
-        <aside ref={robotCardRef} className="glass-card">
-          <span className="glass-card__tag">{SCENE_COPY.robot.cardTag}</span>
-          <p className="glass-card__text">{SCENE_COPY.robot.cardText}</p>
-        </aside>
       </section>
 
       {/* ====================================================================
@@ -1260,14 +1364,16 @@ export function CinematicStage({
           decoding="async"
         />
         <div className="scene-film-grain" aria-hidden="true" />
-        <div ref={velocityTitleRef} className="editorial-block">
-          <h2 className="editorial-title">{SCENE_COPY.velocity.title}</h2>
-          <p className="editorial-subtitle">{SCENE_COPY.velocity.subtitle}</p>
+        <div className="scene-bottom-ui">
+          <div ref={velocityTitleRef} className="editorial-block">
+            <h2 className="editorial-title">{SCENE_COPY.velocity.title}</h2>
+            <p className="editorial-subtitle">{SCENE_COPY.velocity.subtitle}</p>
+          </div>
+          <aside ref={velocityCardRef} className="glass-card">
+            <span className="glass-card__tag">{SCENE_COPY.velocity.cardTag}</span>
+            <p className="glass-card__text">{SCENE_COPY.velocity.cardText}</p>
+          </aside>
         </div>
-        <aside ref={velocityCardRef} className="glass-card">
-          <span className="glass-card__tag">{SCENE_COPY.velocity.cardTag}</span>
-          <p className="glass-card__text">{SCENE_COPY.velocity.cardText}</p>
-        </aside>
       </section>
 
       {/* ====================================================================
@@ -1287,14 +1393,16 @@ export function CinematicStage({
           />
         </div>
         <div className="scene-film-grain" aria-hidden="true" />
-        <div ref={handTitleRef} className="editorial-block">
-          <h2 className="editorial-title">{SCENE_COPY.hand.title}</h2>
-          <p className="editorial-subtitle">{SCENE_COPY.hand.subtitle}</p>
+        <div className="scene-bottom-ui">
+          <div ref={handTitleRef} className="editorial-block">
+            <h2 className="editorial-title">{SCENE_COPY.hand.title}</h2>
+            <p className="editorial-subtitle">{SCENE_COPY.hand.subtitle}</p>
+          </div>
+          <aside ref={handCardRef} className="glass-card">
+            <span className="glass-card__tag">{SCENE_COPY.hand.cardTag}</span>
+            <p className="glass-card__text">{SCENE_COPY.hand.cardText}</p>
+          </aside>
         </div>
-        <aside ref={handCardRef} className="glass-card">
-          <span className="glass-card__tag">{SCENE_COPY.hand.cardTag}</span>
-          <p className="glass-card__text">{SCENE_COPY.hand.cardText}</p>
-        </aside>
       </section>
 
       {/* ====================================================================

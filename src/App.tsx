@@ -7,6 +7,7 @@ import { HudNav } from './components/HudNav';
 import { CinematicStage } from './components/CinematicStage';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export function App() {
   const lenisRef = useRef<Lenis | null>(null);
@@ -23,6 +24,7 @@ export function App() {
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      syncTouch: false,
       wheelMultiplier: 0.92,
       touchMultiplier: 1.35,
     });
@@ -38,13 +40,40 @@ export function App() {
     gsap.ticker.lagSmoothing(0);
 
     const handleRefresh = () => ScrollTrigger.refresh(true);
+    let lastWidth = window.innerWidth;
+    let resizeTimer = 0;
+
+    const handleViewportResize = () => {
+      const nextWidth = window.innerWidth;
+      // Ignore mobile address-bar height-only resizes; refresh cleanly on width change
+      if (nextWidth === lastWidth && nextWidth < 1024) return;
+      lastWidth = nextWidth;
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        ScrollTrigger.refresh(true);
+      }, 180);
+    };
+
+    const handleOrientation = () => {
+      lastWidth = window.innerWidth;
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        ScrollTrigger.refresh(true);
+      }, 220);
+    };
+
     window.addEventListener('load', handleRefresh);
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', handleOrientation);
     if (document.fonts) {
       document.fonts.ready.then(handleRefresh);
     }
 
     return () => {
+      window.clearTimeout(resizeTimer);
       window.removeEventListener('load', handleRefresh);
+      window.removeEventListener('resize', handleViewportResize);
+      window.removeEventListener('orientationchange', handleOrientation);
       gsap.ticker.remove(raf);
       lenis.destroy();
       lenisRef.current = null;
